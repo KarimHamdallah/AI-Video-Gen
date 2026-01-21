@@ -230,7 +230,7 @@ export default function Step5VideosContent() {
 
       console.log('📤 Generating video:', requestBody)
 
-      const response = await fetch('http://localhost:5678/webhook/gen-scenes-videos', {
+      const response = await fetch('http://karimhamdallah2.app.n8n.cloud/webhook/gen-scenes-videos', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

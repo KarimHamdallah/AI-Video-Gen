@@ -182,7 +182,7 @@ export default function Step6VoicesContent() {
 
       console.log('📤 Generating voice:', requestBody)
 
-      const response = await fetch('http://localhost:5678/webhook/gen-scenes-voices', {
+      const response = await fetch('http://karimhamdallah2.app.n8n.cloud/webhook/gen-scenes-voices', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

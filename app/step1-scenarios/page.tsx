@@ -60,7 +60,7 @@ export default function Step1Scenarios() {
       
       console.log('📤 Sending to n8n:', requestBody)
       
-      const response = await fetch('http://localhost:5678/webhook/add-video-description', {
+      const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/add-video-description', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
