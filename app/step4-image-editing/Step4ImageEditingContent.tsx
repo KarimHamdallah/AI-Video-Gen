@@ -185,7 +185,7 @@ export default function Step4ImageEditingContent() {
 
       console.log('📤 Sending edit request:', requestBody)
 
-      const response = await fetch('http://karimhamdallah2.app.n8n.cloud/webhook/edit-scenes-images', {
+      const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/edit-scenes-images', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

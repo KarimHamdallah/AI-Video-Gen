@@ -77,7 +77,7 @@ export default function Step2ScenesContent() {
       
       console.log('📤 Sending to generate scenes:', requestBody)
       
-      const response = await fetch('http://karimhamdallah2.app.n8n.cloud/webhook/generate-5-scenes', {
+      const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/generate-5-scenes', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

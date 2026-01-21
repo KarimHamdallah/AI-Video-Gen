@@ -80,7 +80,7 @@ export default function Step3ImagesContent() {
       
       console.log('📤 Generating image for scene:', sceneIndex, requestBody)
       
-      const response = await fetch('http://karimhamdallah2.app.n8n.cloud/webhook/generate-scenes-images', {
+      const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/generate-scenes-images', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
