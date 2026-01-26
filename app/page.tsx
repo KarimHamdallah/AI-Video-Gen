@@ -20,18 +20,18 @@ export default function LandingPage() {
         {/* Services Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           
-          {/* Step 1: Scenarios */}
+          {/* Step 1: Scenes */}
           <Link href="/step1-scenarios">
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-purple-500">
-              <div className="text-5xl mb-4">📋</div>
+              <div className="text-5xl mb-4">🎬</div>
               <h3 className="text-xl font-bold text-white mb-2">
                 الخطوة 1
               </h3>
               <h4 className="text-lg font-semibold text-purple-400 mb-2">
-                السيناريوهات
+                المشاهد
               </h4>
               <p className="text-gray-400 text-sm mb-4">
-                توليد 3 سيناريوهات إبداعية مختلفة
+                إنشاء مشاهد تفصيلية بأوصاف بصرية كاملة
               </p>
               <span className="text-purple-400 font-semibold text-sm">
                 ابدأ من هنا →
@@ -39,18 +39,18 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          {/* Step 2: Scenes */}
-          <Link href="/step2-scenes">
+          {/* Step 2: Images */}
+          <Link href="/step2-images">
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-pink-500">
-              <div className="text-5xl mb-4">🎬</div>
+              <div className="text-5xl mb-4">🖼️</div>
               <h3 className="text-xl font-bold text-white mb-2">
                 الخطوة 2
               </h3>
               <h4 className="text-lg font-semibold text-pink-400 mb-2">
-                المشاهد
+                توليد الصور
               </h4>
               <p className="text-gray-400 text-sm mb-4">
-                تحويل السيناريو إلى 5 مشاهد تفصيلية
+                توليد صور واقعية لكل مشهد
               </p>
               <span className="text-pink-400 font-semibold text-sm">
                 خدمة مستقلة →
@@ -58,18 +58,18 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          {/* Step 3: Images */}
-          <Link href="/step3-images">
+          {/* Step 3: Videos */}
+          <Link href="/step3-videos">
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-blue-500">
-              <div className="text-5xl mb-4">🖼️</div>
+              <div className="text-5xl mb-4">🎥</div>
               <h3 className="text-xl font-bold text-white mb-2">
                 الخطوة 3
               </h3>
               <h4 className="text-lg font-semibold text-blue-400 mb-2">
-                توليد الصور
+                توليد الفيديوهات
               </h4>
               <p className="text-gray-400 text-sm mb-4">
-                توليد صور واقعية لكل مشهد
+                تحويل الصور لفيديوهات بالذكاء الاصطناعي
               </p>
               <span className="text-blue-400 font-semibold text-sm">
                 خدمة مستقلة →
@@ -77,18 +77,18 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          {/* Step 4: Image Editing */}
-          <Link href="/step4-image-editing">
+          {/* Step 4: Voices */}
+          <Link href="/step4-voices">
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-cyan-500">
-              <div className="text-5xl mb-4">✨</div>
+              <div className="text-5xl mb-4">🎙️</div>
               <h3 className="text-xl font-bold text-white mb-2">
                 الخطوة 4
               </h3>
               <h4 className="text-lg font-semibold text-cyan-400 mb-2">
-                تعديل الصور
+                التعليق الصوتي
               </h4>
               <p className="text-gray-400 text-sm mb-4">
-                تعديل الصور بصور مرجعية (اختياري)
+                إنشاء تعليقات صوتية احترافية بالذكاء الاصطناعي
               </p>
               <span className="text-cyan-400 font-semibold text-sm">
                 خدمة مستقلة →
@@ -96,58 +96,20 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          {/* Step 5: Videos */}
-          <Link href="/step5-videos">
-            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-green-500">
-              <div className="text-5xl mb-4">🎥</div>
-              <h3 className="text-xl font-bold text-white mb-2">
-                الخطوة 5
-              </h3>
-              <h4 className="text-lg font-semibold text-green-400 mb-2">
-                توليد الفيديوهات
-              </h4>
-              <p className="text-gray-400 text-sm mb-4">
-                تحويل الصور لفيديوهات بالذكاء الاصطناعي
-              </p>
-              <span className="text-green-400 font-semibold text-sm">
-                خدمة مستقلة →
-              </span>
-            </div>
-          </Link>
-
-          {/* Step 6: Voices */}
-          <Link href="/step6-voices">
-            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-orange-500">
-              <div className="text-5xl mb-4">🎙️</div>
-              <h3 className="text-xl font-bold text-white mb-2">
-                الخطوة 6
-              </h3>
-              <h4 className="text-lg font-semibold text-orange-400 mb-2">
-                التعليق الصوتي
-              </h4>
-              <p className="text-gray-400 text-sm mb-4">
-                إنشاء تعليقات صوتية احترافية بالذكاء الاصطناعي
-              </p>
-              <span className="text-orange-400 font-semibold text-sm">
-                خدمة مستقلة →
-              </span>
-            </div>
-          </Link>
-
           {/* ✅ Final Content Card */}
           <Link href="/final-content">
-            <div className="bg-slate-800 border-2 border-yellow-500 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-yellow-400 bg-gradient-to-br from-yellow-500/10 to-orange-500/10">
+            <div className="bg-slate-800 border-2 border-green-500 rounded-xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 cursor-pointer hover:border-green-400 bg-gradient-to-br from-green-500/10 to-emerald-500/10">
               <div className="text-5xl mb-4">📊</div>
               <h3 className="text-xl font-bold text-white mb-2">
                 المحتوى النهائي
               </h3>
-              <h4 className="text-lg font-semibold text-yellow-400 mb-2">
+              <h4 className="text-lg font-semibold text-green-400 mb-2">
                 عرض كل الأصول
               </h4>
               <p className="text-gray-400 text-sm mb-4">
                 مشاهدة وتحميل جميع الملفات المولدة
               </p>
-              <span className="text-yellow-400 font-semibold text-sm">
+              <span className="text-green-400 font-semibold text-sm">
                 عرض الملفات →
               </span>
             </div>
@@ -175,34 +137,26 @@ export default function LandingPage() {
         </div>
 
         {/* Workflow Visual */}
-        <div className="mt-12 bg-gradient-to-r from-purple-500/10 via-blue-500/10 via-green-500/10 to-orange-500/10 rounded-xl p-6 border border-slate-700">
+        <div className="mt-12 bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-green-500/10 rounded-xl p-6 border border-slate-700">
           <h3 className="text-xl font-bold mb-6 text-white text-center">🔗 مسار العمل الكامل</h3>
           <div className="flex items-center justify-center gap-2 flex-wrap">
             <div className="bg-purple-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              1. السيناريوهات
+              1. المشاهد
             </div>
             <span className="text-gray-400 text-lg">→</span>
             <div className="bg-pink-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              2. المشاهد
+              2. توليد الصور
             </div>
             <span className="text-gray-400 text-lg">→</span>
             <div className="bg-blue-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              3. توليد الصور
+              3. توليد الفيديوهات
             </div>
             <span className="text-gray-400 text-lg">→</span>
             <div className="bg-cyan-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              4. تعديل الصور
+              4. التعليق الصوتي
             </div>
             <span className="text-gray-400 text-lg">→</span>
             <div className="bg-green-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              5. توليد الفيديوهات
-            </div>
-            <span className="text-gray-400 text-lg">→</span>
-            <div className="bg-orange-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
-              6. التعليق الصوتي
-            </div>
-            <span className="text-gray-400 text-lg">→</span>
-            <div className="bg-yellow-600 text-white px-3 py-2 rounded-lg font-bold text-xs">
               📊 المحتوى النهائي
             </div>
           </div>
@@ -244,13 +198,13 @@ export default function LandingPage() {
         <div className="mt-12 grid md:grid-cols-3 gap-6">
           <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-6 border border-purple-500/30">
             <div className="text-4xl mb-2">📊</div>
-            <h3 className="text-3xl font-bold text-white mb-1">6</h3>
+            <h3 className="text-3xl font-bold text-white mb-1">4</h3>
             <p className="text-sm text-purple-300">خطوات متكاملة</p>
           </div>
           <div className="bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl p-6 border border-blue-500/30">
             <div className="text-4xl mb-2">🎬</div>
-            <h3 className="text-3xl font-bold text-white mb-1">5</h3>
-            <p className="text-sm text-blue-300">مشاهد لكل فيديو</p>
+            <h3 className="text-3xl font-bold text-white mb-1">مفتوح</h3>
+            <p className="text-sm text-blue-300">عدد المشاهد حسب اختيارك</p>
           </div>
           <div className="bg-gradient-to-br from-orange-500/20 to-red-500/20 rounded-xl p-6 border border-orange-500/30">
             <div className="text-4xl mb-2">🎙️</div>
