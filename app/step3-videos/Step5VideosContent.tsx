@@ -687,25 +687,30 @@ export default function Step3Videos() {
   }
 
   // ✅ Updated to go to step4-voices and save scenes backup
-  const handleFinish = () => {
-    const outputData = {
-      videoPrompts,
-      baseImageSlots,
-      generatedVideos,
-      videoSettings
-    }
-    
-    sessionStorage.setItem('step3-videos-output', JSON.stringify(outputData))
-    
-    // ✅ حفظ الـ scenes للأصوات
-    const scenesData = sessionStorage.getItem('scenes-output')
-    if (scenesData) {
-      const parsed = JSON.parse(scenesData)
-      sessionStorage.setItem('step3-scenes-backup', JSON.stringify(parsed.scenes))
-    }
-    
-    router.push('/step4-voices?from=step3')  // ✅ Route to voices
+const handleFinish = () => {
+  const outputData = {
+    videoPrompts,
+    baseImageSlots,
+    generatedVideos,
+    videoSettings
   }
+  
+  sessionStorage.setItem('step3-videos-output', JSON.stringify(outputData))
+  
+  // ✅ حفظ الـ scenes للأصوات
+  const scenesData = sessionStorage.getItem('scenes-output')
+  if (scenesData) {
+    const parsed = JSON.parse(scenesData)
+    sessionStorage.setItem('step3-scenes-backup', JSON.stringify(parsed.scenes))
+  }
+
+  // ✅ الصح: step3-output مش step5-output
+  sessionStorage.setItem('step3-output', JSON.stringify({
+    generatedVideos: generatedVideos
+  }))
+  
+  router.push('/step4-voices?from=step3')
+}
 
   const currentSettings = videoSettings[currentVideoIndex] || videoSettings[0]
   const currentBaseSlot = baseImageSlots[currentVideoIndex] || { url: '', uploading: false, hasUrl: false }

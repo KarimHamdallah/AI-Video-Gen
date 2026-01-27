@@ -286,6 +286,11 @@ const handleApprove = () => {
     formData: formData
   }
   sessionStorage.setItem('scenes-output', JSON.stringify(outputData))
+
+   sessionStorage.setItem('step1-output', JSON.stringify({
+    scenes: scenes
+  }))
+
   router.push('/step2-images?from=step1')
 }
 

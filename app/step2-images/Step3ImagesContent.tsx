@@ -409,97 +409,97 @@ export default function Step2Images() {
     }
   }
 
-  const handleGenerateAllImages = async () => {
-    if (prompts.some(p => !p?.trim())) {
-      alert('يرجى التأكد من أن جميع المشاهد لها أوصاف')
-      return
-    }
+const handleGenerateAllImages = async () => {
+  if (prompts.some(p => !p?.trim())) {
+    alert('يرجى التأكد من أن جميع المشاهد لها أوصاف')
+    return
+  }
 
-    setBulkGenerating(true)
-    setBulkProgress(0)
-    
-    try {
-      const promises = prompts.map(async (prompt, index) => {
-        const settings = sceneSettings[index]
-        const referenceImages = settings.imageSlots
-          .filter(slot => slot.url && slot.url.trim() !== '')
-          .map(slot => slot.url)
+  setBulkGenerating(true)
+  setBulkProgress(0)
+  
+  try {
+    const promises = prompts.map(async (prompt, index) => {
+      const settings = sceneSettings[index]
+      const referenceImages = settings.imageSlots
+        .filter(slot => slot.url && slot.url.trim() !== '')
+        .map(slot => slot.url)
 
-        const requestBody = {
-          scenes: [{
-            sceneNumber: index + 1,
-            title: `مشهد ${index + 1}`,
-            description: prompt
-          }],
-          sceneIndex: 0,
-          aspectRatio: settings.aspectRatio,
-          resolution: settings.resolution,
-          referenceImages: referenceImages
-        }
-        
-        console.log(`📤 Request ${index + 1}/${prompts.length}`)
-        
-        try {
-          const response = await fetch('http://localhost:5678/webhook/generate-scenes-images', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody)
-          })
-          
-          if (!response.ok) return { index, imageUrl: null }
-          
-          const data = await response.json()
-          
-          let imageUrl = ''
-          
-          if (Array.isArray(data) && data.length > 0) {
-            if (data[0].data?.url) imageUrl = data[0].data.url
-            else if (data[0].url) imageUrl = data[0].url
-            else if (typeof data[0] === 'string') imageUrl = data[0]
-          } else if (data.data?.url) imageUrl = data.data.url
-          else if (data.url) imageUrl = data.url
-          else if (typeof data === 'string') imageUrl = data
-          
-          console.log(`✅ Image ${index + 1} done`)
-          return { index, imageUrl: imageUrl || null }
-          
-        } catch (error) {
-          console.error(`❌ Error ${index + 1}:`, error)
-          return { index, imageUrl: null }
-        }
-      })
+      const requestBody = {
+        scenes: [{
+          sceneNumber: index + 1,
+          title: `مشهد ${index + 1}`,
+          description: prompt
+        }],
+        sceneIndex: 0,
+        aspectRatio: settings.aspectRatio,
+        resolution: settings.resolution,
+        referenceImages: referenceImages
+      }
       
-      console.log('⏳ Waiting...')
-      const results = await Promise.all(promises)
-      console.log('✅ All done!')
+      console.log(`📤 Request ${index + 1}/${prompts.length}`)
       
-      setGeneratedImages(prev => {
-        const updated = [...prev]
-        results.forEach(result => {
-          if (result.imageUrl) {
-            updated[result.index] = result.imageUrl
-          }
+      try {
+        const response = await fetch('http://localhost:5678/webhook/generate-scenes-images', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody)
         })
-        return updated
-      })
-      
-      // ✅ Preload all images in background
+        
+        if (!response.ok) return { index, imageUrl: null }
+        
+        const data = await response.json()
+        
+        let imageUrl = ''
+        
+        if (Array.isArray(data) && data.length > 0) {
+          if (data[0].data?.url) imageUrl = data[0].data.url
+          else if (data[0].url) imageUrl = data[0].url
+          else if (typeof data[0] === 'string') imageUrl = data[0]
+        } else if (data.data?.url) imageUrl = data.data.url
+        else if (data.url) imageUrl = data.url
+        else if (typeof data === 'string') imageUrl = data
+        
+        console.log(`✅ Image ${index + 1} done`)
+        return { index, imageUrl: imageUrl || null }
+        
+      } catch (error) {
+        console.error(`❌ Error ${index + 1}:`, error)
+        return { index, imageUrl: null }
+      }
+    })
+    
+    console.log('⏳ Waiting...')
+    const results = await Promise.all(promises)
+    console.log('✅ All done!')
+    
+    setGeneratedImages(prev => {
+      const updated = [...prev]
       results.forEach(result => {
         if (result.imageUrl) {
-          const img = new Image()
-          img.src = result.imageUrl
+          updated[result.index] = result.imageUrl
         }
       })
-      
-      setBulkProgress(prompts.length)
-      setBulkGenerating(false)
-      
-    } catch (error) {
-      console.error('❌ Bulk error:', error)
-      setBulkGenerating(false)
-      alert('حدث خطأ أثناء توليد الصور')
-    }
+      return updated
+    })
+    
+    // Preload all images
+    results.forEach(result => {
+      if (result.imageUrl) {
+        const img = new Image()
+        img.src = result.imageUrl
+      }
+    })
+    
+    setBulkProgress(prompts.length)
+    setBulkGenerating(false)
+    
+  } catch (error) {
+    console.error('❌ Bulk error:', error)
+    setBulkGenerating(false)
+    alert('حدث خطأ أثناء توليد الصور')
   }
+}
 
   const handleRegenerateImage = () => {
     handleGenerateImage()
@@ -525,23 +525,27 @@ export default function Step2Images() {
     })
   }
 
-  const handleFinish = () => {
+const handleFinish = () => {
   const outputData = {
-    prompts,               // ✅ image prompts
-    generatedImages,       // ✅ generated images
-    sceneSettings          // ✅ per-scene settings
+    prompts,
+    generatedImages,
+    sceneSettings
   }
   
   sessionStorage.setItem('step2-images-output', JSON.stringify(outputData))
   
-  // ✅ أيضًا نحفظ الـ scenes الأصلية علشان نجيب منها videoDescription
   const scenesData = sessionStorage.getItem('scenes-output')
   if (scenesData) {
     const parsed = JSON.parse(scenesData)
     sessionStorage.setItem('step2-scenes-backup', JSON.stringify(parsed.scenes))
   }
+
+  // ✅ الصح: step2-output مش step3-output
+  sessionStorage.setItem('step2-output', JSON.stringify({
+    generatedImages: generatedImages
+  }))
   
-  router.push('/step3-videos?from=step2')  // ✅ تغيير الـ route
+  router.push('/step3-videos?from=step2')
 }
 
   const currentSettings = sceneSettings[currentImageIndex] || {

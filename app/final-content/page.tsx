@@ -8,8 +8,6 @@ export default function FinalContentPage() {
   const [step2Data, setStep2Data] = useState<any>(null)
   const [step3Data, setStep3Data] = useState<any>(null)
   const [step4Data, setStep4Data] = useState<any>(null)
-  const [step5Data, setStep5Data] = useState<any>(null)
-  const [step6Data, setStep6Data] = useState<any>(null)
 
   const [activeTab, setActiveTab] = useState('overview')
 
@@ -18,20 +16,15 @@ export default function FinalContentPage() {
   }, [])
 
   const loadAllData = () => {
-    // Load all steps data
-    const s1 = sessionStorage.getItem('step1-output')
-    const s2 = sessionStorage.getItem('step2-output')
-    const s3 = sessionStorage.getItem('step3-output')
-    const s4 = sessionStorage.getItem('step4-output')
-    const s5 = sessionStorage.getItem('step5-output')
-    const s6 = sessionStorage.getItem('step6-output')
+    const s1 = sessionStorage.getItem('step1-output')  // Scenes
+    const s2 = sessionStorage.getItem('step2-output')  // Images
+    const s3 = sessionStorage.getItem('step3-output')  // Videos
+    const s4 = sessionStorage.getItem('step4-output')  // Voices
 
     if (s1) setStep1Data(JSON.parse(s1))
     if (s2) setStep2Data(JSON.parse(s2))
     if (s3) setStep3Data(JSON.parse(s3))
     if (s4) setStep4Data(JSON.parse(s4))
-    if (s5) setStep5Data(JSON.parse(s5))
-    if (s6) setStep6Data(JSON.parse(s6))
   }
 
   const downloadTextFile = (content: string, filename: string) => {
@@ -44,18 +37,14 @@ export default function FinalContentPage() {
     URL.revokeObjectURL(url)
   }
 
-  const downloadScenario = () => {
-    if (step1Data?.selectedScript) {
-      const content = `العنوان: ${step1Data.selectedScript.title}\n\nالأسلوب: ${step1Data.selectedScript.style}\n\nالمحتوى:\n${step1Data.selectedScript.content}`
-      downloadTextFile(content, 'scenario.txt')
-    }
-  }
-
   const downloadScenes = () => {
-    if (step2Data?.scenes) {
+    if (step1Data?.scenes) {
       let content = '📋 المشاهد\n\n'
-      step2Data.scenes.forEach((scene: any, index: number) => {
-        content += `المشهد ${index + 1}: ${scene.title}\n${scene.description}\n\n`
+      step1Data.scenes.forEach((scene: any, index: number) => {
+        content += `المشهد ${index + 1}: ${scene.title}\n`
+        content += `📸 وصف الصورة: ${scene.imageDescription}\n`
+        content += `🎥 وصف الفيديو: ${scene.videoDescription || 'لا يوجد'}\n`
+        content += `🎙️ التعليق الصوتي: ${scene.voiceOver}\n\n`
       })
       downloadTextFile(content, 'scenes.txt')
     }
@@ -66,9 +55,7 @@ export default function FinalContentPage() {
       step1: step1Data,
       step2: step2Data,
       step3: step3Data,
-      step4: step4Data,
-      step5: step5Data,
-      step6: step6Data
+      step4: step4Data
     }
     const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -80,9 +67,9 @@ export default function FinalContentPage() {
   }
 
   const getCompletionStats = () => {
-    const steps = [step1Data, step2Data, step3Data, step4Data, step5Data, step6Data]
+    const steps = [step1Data, step2Data, step3Data, step4Data]
     const completed = steps.filter(s => s !== null).length
-    return { completed, total: 6, percentage: (completed / 6) * 100 }
+    return { completed, total: 4, percentage: (completed / 4) * 100 }
   }
 
   const stats = getCompletionStats()
@@ -109,7 +96,7 @@ export default function FinalContentPage() {
               <p className="text-purple-100 text-lg">عرض وتحميل جميع الأصول المولدة</p>
             </div>
             <div className="text-right">
-              <div className="text-5xl font-bold text-white">{stats.completed}/6</div>
+              <div className="text-5xl font-bold text-white">{stats.completed}/4</div>
               <p className="text-purple-100 text-sm">خطوات مكتملة</p>
             </div>
           </div>
@@ -183,7 +170,7 @@ export default function FinalContentPage() {
                   : 'bg-slate-800 text-gray-400 hover:bg-slate-700'
               }`}
             >
-              📝 النصوص
+              📝 المشاهد
             </button>
             <button
               onClick={() => setActiveTab('images')}
@@ -226,9 +213,9 @@ export default function FinalContentPage() {
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-white mb-6">📊 نظرة عامة على المشروع</h2>
               
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid md:grid-cols-2 gap-6">
                 
-                {/* Step 1 */}
+                {/* Step 1 - Scenes */}
                 <div className={`border-2 rounded-xl p-6 ${step1Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-white">الخطوة 1</h3>
@@ -238,15 +225,15 @@ export default function FinalContentPage() {
                       <span className="text-gray-500 text-2xl">○</span>
                     )}
                   </div>
-                  <p className="text-gray-400 text-sm mb-4">السيناريوهات</p>
+                  <p className="text-gray-400 text-sm mb-4">المشاهد</p>
                   {step1Data ? (
-                    <Link href="/step1-scenarios">
+                    <Link href="/scenes">
                       <button className="w-full bg-purple-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-purple-700">
                         عرض وتعديل
                       </button>
                     </Link>
                   ) : (
-                    <Link href="/step1-scenarios">
+                    <Link href="/scenes">
                       <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
                         ابدأ الآن
                       </button>
@@ -254,7 +241,7 @@ export default function FinalContentPage() {
                   )}
                 </div>
 
-                {/* Step 2 */}
+                {/* Step 2 - Images */}
                 <div className={`border-2 rounded-xl p-6 ${step2Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-white">الخطوة 2</h3>
@@ -264,15 +251,15 @@ export default function FinalContentPage() {
                       <span className="text-gray-500 text-2xl">○</span>
                     )}
                   </div>
-                  <p className="text-gray-400 text-sm mb-4">المشاهد</p>
+                  <p className="text-gray-400 text-sm mb-4">توليد الصور</p>
                   {step2Data ? (
-                    <Link href="/step2-scenes">
+                    <Link href="/step2-images">
                       <button className="w-full bg-pink-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-pink-700">
                         عرض وتعديل
                       </button>
                     </Link>
                   ) : (
-                    <Link href="/step2-scenes">
+                    <Link href="/step2-images">
                       <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
                         ابدأ الآن
                       </button>
@@ -280,7 +267,7 @@ export default function FinalContentPage() {
                   )}
                 </div>
 
-                {/* Step 3 */}
+                {/* Step 3 - Videos */}
                 <div className={`border-2 rounded-xl p-6 ${step3Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-white">الخطوة 3</h3>
@@ -290,15 +277,15 @@ export default function FinalContentPage() {
                       <span className="text-gray-500 text-2xl">○</span>
                     )}
                   </div>
-                  <p className="text-gray-400 text-sm mb-4">توليد الصور</p>
+                  <p className="text-gray-400 text-sm mb-4">توليد الفيديوهات</p>
                   {step3Data ? (
-                    <Link href="/step3-images">
+                    <Link href="/step3-videos">
                       <button className="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-blue-700">
                         عرض وتعديل
                       </button>
                     </Link>
                   ) : (
-                    <Link href="/step3-images">
+                    <Link href="/step3-videos">
                       <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
                         ابدأ الآن
                       </button>
@@ -306,7 +293,7 @@ export default function FinalContentPage() {
                   )}
                 </div>
 
-                {/* Step 4 */}
+                {/* Step 4 - Voices */}
                 <div className={`border-2 rounded-xl p-6 ${step4Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-white">الخطوة 4</h3>
@@ -316,67 +303,15 @@ export default function FinalContentPage() {
                       <span className="text-gray-500 text-2xl">○</span>
                     )}
                   </div>
-                  <p className="text-gray-400 text-sm mb-4">تعديل الصور</p>
+                  <p className="text-gray-400 text-sm mb-4">التعليق الصوتي</p>
                   {step4Data ? (
-                    <Link href="/step4-image-editing">
-                      <button className="w-full bg-cyan-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-cyan-700">
-                        عرض وتعديل
-                      </button>
-                    </Link>
-                  ) : (
-                    <Link href="/step4-image-editing">
-                      <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
-                        ابدأ الآن
-                      </button>
-                    </Link>
-                  )}
-                </div>
-
-                {/* Step 5 */}
-                <div className={`border-2 rounded-xl p-6 ${step5Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white">الخطوة 5</h3>
-                    {step5Data ? (
-                      <span className="text-green-400 text-2xl">✓</span>
-                    ) : (
-                      <span className="text-gray-500 text-2xl">○</span>
-                    )}
-                  </div>
-                  <p className="text-gray-400 text-sm mb-4">توليد الفيديوهات</p>
-                  {step5Data ? (
-                    <Link href="/step5-videos">
+                    <Link href="/step4-voices">
                       <button className="w-full bg-green-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-green-700">
                         عرض وتعديل
                       </button>
                     </Link>
                   ) : (
-                    <Link href="/step5-videos">
-                      <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
-                        ابدأ الآن
-                      </button>
-                    </Link>
-                  )}
-                </div>
-
-                {/* Step 6 */}
-                <div className={`border-2 rounded-xl p-6 ${step6Data ? 'border-green-500 bg-green-500/10' : 'border-slate-600 bg-slate-900'}`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white">الخطوة 6</h3>
-                    {step6Data ? (
-                      <span className="text-green-400 text-2xl">✓</span>
-                    ) : (
-                      <span className="text-gray-500 text-2xl">○</span>
-                    )}
-                  </div>
-                  <p className="text-gray-400 text-sm mb-4">التعليق الصوتي</p>
-                  {step6Data ? (
-                    <Link href="/step6-voices">
-                      <button className="w-full bg-orange-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-orange-700">
-                        عرض وتعديل
-                      </button>
-                    </Link>
-                  ) : (
-                    <Link href="/step6-voices">
+                    <Link href="/step4-voices">
                       <button className="w-full bg-slate-700 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-600">
                         ابدأ الآن
                       </button>
@@ -391,64 +326,62 @@ export default function FinalContentPage() {
           {/* Text Tab */}
           {activeTab === 'text' && (
             <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-white mb-6">📝 النصوص</h2>
+              <h2 className="text-2xl font-bold text-white mb-6">📝 المشاهد</h2>
               
-              {/* Scenario */}
-              {step1Data?.selectedScript && (
+              {step1Data?.scenes ? (
                 <div className="bg-slate-900 border border-slate-700 rounded-xl p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-bold text-white">السيناريو المختار</h3>
+                    <h3 className="text-xl font-bold text-white">المشاهد ({step1Data.scenes.length})</h3>
                     <button
-                      onClick={downloadScenario}
+                      onClick={downloadScenes}
                       className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-purple-700"
                     >
                       📥 تحميل
                     </button>
                   </div>
-                  <div className="bg-slate-800 p-4 rounded-lg border border-slate-600">
-                    <h4 className="text-lg font-bold text-purple-400 mb-2">{step1Data.selectedScript.title}</h4>
-                    <p className="text-sm text-gray-500 mb-3">الأسلوب: {step1Data.selectedScript.style}</p>
-                    <p className="text-gray-300 text-sm whitespace-pre-wrap text-right" dir="rtl">
-                      {step1Data.selectedScript.content}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Scenes */}
-              {step2Data?.scenes && (
-                <div className="bg-slate-900 border border-slate-700 rounded-xl p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xl font-bold text-white">المشاهد ({step2Data.scenes.length})</h3>
-                    <button
-                      onClick={downloadScenes}
-                      className="bg-pink-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-pink-700"
-                    >
-                      📥 تحميل
-                    </button>
-                  </div>
                   <div className="space-y-4">
-                    {step2Data.scenes.map((scene: any, index: number) => (
-                      <div key={index} className="bg-slate-800 p-4 rounded-lg border border-slate-600">
-                        <div className="flex items-center gap-3 mb-2">
-                          <div className="bg-pink-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">
-                            {scene.sceneNumber}
+                    {step1Data.scenes.map((scene: any, index: number) => (
+                      <div key={index} className="bg-slate-800 p-6 rounded-lg border border-slate-600">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">
+                            {scene.id || index + 1}
                           </div>
                           <h4 className="text-lg font-bold text-white">{scene.title}</h4>
                         </div>
-                        <p className="text-gray-300 text-sm text-right" dir="rtl">
-                          {scene.description}
-                        </p>
+                        
+                        {/* Image Description */}
+                        <div className="mb-4">
+                          <p className="text-cyan-400 font-semibold mb-2">📸 وصف الصورة:</p>
+                          <p className="text-gray-300 text-sm text-right leading-relaxed" dir="rtl">
+                            {scene.imageDescription}
+                          </p>
+                        </div>
+                        
+                        {/* Video Description */}
+                        {scene.videoDescription && (
+                          <div className="mb-4">
+                            <p className="text-green-400 font-semibold mb-2">🎥 وصف الفيديو:</p>
+                            <p className="text-gray-300 text-sm text-right leading-relaxed" dir="rtl">
+                              {scene.videoDescription}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Voice Over */}
+                        <div>
+                          <p className="text-orange-400 font-semibold mb-2">🎙️ التعليق الصوتي:</p>
+                          <p className="text-gray-300 text-sm text-right leading-relaxed" dir="rtl">
+                            {scene.voiceOver}
+                          </p>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
-
-              {!step1Data && !step2Data && (
+              ) : (
                 <div className="text-center py-12 text-gray-500">
                   <div className="text-6xl mb-4">📝</div>
-                  <p>لا توجد نصوص بعد</p>
+                  <p>لا توجد مشاهد بعد</p>
                 </div>
               )}
             </div>
@@ -459,35 +392,25 @@ export default function FinalContentPage() {
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-white mb-6">🖼️ الصور</h2>
               
-              {step3Data?.generatedImages || step4Data?.editedImages ? (
+              {step2Data?.generatedImages ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {(step4Data?.editedImages || step3Data?.generatedImages)?.map((img: string, index: number) => {
-                    const finalImg = step4Data?.editedImages?.[index] || step3Data?.generatedImages?.[index]
-                    const isEdited = step4Data?.editedImages?.[index] && step4Data.editedImages[index] !== ''
-                    
-                    return finalImg ? (
+                  {step2Data.generatedImages.map((img: string, index: number) => (
+                    img ? (
                       <div key={index} className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden">
-                        <div className="relative">
-                          <img src={finalImg} alt={`Scene ${index + 1}`} className="w-full h-48 object-cover" />
-                          {isEdited && (
-                            <div className="absolute top-2 right-2 bg-cyan-600 text-white px-3 py-1 rounded-full text-xs font-bold">
-                              ✨ معدّلة
-                            </div>
-                          )}
-                        </div>
+                        <img src={img} alt={`Scene ${index + 1}`} className="w-full h-48 object-cover" />
                         <div className="p-4">
                           <h4 className="text-white font-bold mb-2">المشهد {index + 1}</h4>
                           <a 
-                            href={finalImg} 
+                            href={img} 
                             download={`scene_${index + 1}.png`}
-                            className="block w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-blue-700 text-center"
+                            className="block w-full bg-pink-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-pink-700 text-center"
                           >
                             📥 تحميل
                           </a>
                         </div>
                       </div>
                     ) : null
-                  })}
+                  ))}
                 </div>
               ) : (
                 <div className="text-center py-12 text-gray-500">
@@ -503,9 +426,9 @@ export default function FinalContentPage() {
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-white mb-6">🎥 الفيديوهات</h2>
               
-              {step5Data?.generatedVideos && step5Data.generatedVideos.some((v: string) => v) ? (
+              {step3Data?.generatedVideos && step3Data.generatedVideos.some((v: string) => v) ? (
                 <div className="grid md:grid-cols-2 gap-6">
-                  {step5Data.generatedVideos.map((video: string, index: number) => (
+                  {step3Data.generatedVideos.map((video: string, index: number) => (
                     video ? (
                       <div key={index} className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden">
                         <video 
@@ -518,7 +441,7 @@ export default function FinalContentPage() {
                           <a 
                             href={video} 
                             download={`video_${index + 1}.mp4`}
-                            className="block w-full bg-green-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-green-700 text-center"
+                            className="block w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-blue-700 text-center"
                           >
                             📥 تحميل
                           </a>
@@ -541,18 +464,18 @@ export default function FinalContentPage() {
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-white mb-6">🎙️ التعليقات الصوتية</h2>
               
-              {step6Data?.generatedAudios && step6Data.generatedAudios.some((a: string) => a) ? (
+              {step4Data?.generatedAudios && step4Data.generatedAudios.some((a: string) => a) ? (
                 <div className="space-y-4">
-                  {step6Data.generatedAudios.map((audio: string, index: number) => (
+                  {step4Data.generatedAudios.map((audio: string, index: number) => (
                     audio ? (
                       <div key={index} className="bg-slate-900 border border-slate-700 rounded-xl p-6">
                         <div className="flex items-center gap-4 mb-4">
-                          <div className="bg-orange-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg">
+                          <div className="bg-green-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg">
                             {index + 1}
                           </div>
                           <div className="flex-1">
                             <h4 className="text-white font-bold">التعليق الصوتي {index + 1}</h4>
-                            <p className="text-gray-400 text-sm">الصوت: {step6Data.selectedVoices?.[index] || 'Kore'}</p>
+                            <p className="text-gray-400 text-sm">الصوت: {step4Data.selectedVoices?.[index] || 'Kore'}</p>
                           </div>
                         </div>
                         <audio 
@@ -567,7 +490,7 @@ export default function FinalContentPage() {
                         <a 
                           href={`data:audio/wav;base64,${audio}`}
                           download={`voice_${index + 1}.wav`}
-                          className="block w-full bg-orange-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-orange-700 text-center"
+                          className="block w-full bg-green-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-green-700 text-center"
                         >
                           📥 تحميل
                         </a>

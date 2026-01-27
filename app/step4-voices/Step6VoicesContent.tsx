@@ -4,49 +4,6 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
-// ✅ PCM to WAV converter
-const pcmToWav = (pcmBase64: string, sampleRate = 24000): string => {
-  const pcmData = atob(pcmBase64)
-  const pcmBuffer = new Uint8Array(pcmData.length)
-  for (let i = 0; i < pcmData.length; i++) {
-    pcmBuffer[i] = pcmData.charCodeAt(i)
-  }
-
-  const numChannels = 1
-  const bitsPerSample = 16
-  const byteRate = sampleRate * numChannels * bitsPerSample / 8
-  const blockAlign = numChannels * bitsPerSample / 8
-  
-  const wavHeader = new ArrayBuffer(44)
-  const view = new DataView(wavHeader)
-  
-  view.setUint32(0, 0x52494646, false)
-  view.setUint32(4, 36 + pcmBuffer.length, true)
-  view.setUint32(8, 0x57415645, false)
-  
-  view.setUint32(12, 0x666d7420, false)
-  view.setUint32(16, 16, true)
-  view.setUint16(20, 1, true)
-  view.setUint16(22, numChannels, true)
-  view.setUint32(24, sampleRate, true)
-  view.setUint32(28, byteRate, true)
-  view.setUint16(32, blockAlign, true)
-  view.setUint16(34, bitsPerSample, true)
-  
-  view.setUint32(36, 0x64617461, false)
-  view.setUint32(40, pcmBuffer.length, true)
-  
-  const wavBuffer = new Uint8Array(44 + pcmBuffer.length)
-  wavBuffer.set(new Uint8Array(wavHeader), 0)
-  wavBuffer.set(pcmBuffer, 44)
-  
-  let binary = ''
-  for (let i = 0; i < wavBuffer.length; i++) {
-    binary += String.fromCharCode(wavBuffer[i])
-  }
-  return btoa(binary)
-}
-
 export default function Step4Voices() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -128,7 +85,6 @@ export default function Step4Voices() {
           setMode('multi')
           setTotalVoices(validVideos.length)
           
-          // Get voiceOver from scenes
           const prompts = scenes.map((scene: any) => 
             scene.voiceOver || ''
           )
@@ -162,28 +118,31 @@ export default function Step4Voices() {
     if (fromStep3) {
       loadFromStep3()
     } else {
-      setMode('single')
-      setTotalVoices(1)
-      setVoicePrompts([''])
-      setSelectedVoices(['Kore'])
-      setGeneratedAudios([''])
+      const savedData = sessionStorage.getItem('step4-voices-history')
+      if (!savedData) {
+        setMode('single')
+        setTotalVoices(1)
+        setVoicePrompts([''])
+        setSelectedVoices(['Kore'])
+        setGeneratedAudios([''])
+      }
     }
   }, [searchParams])
 
-  // ✅ Save history
+  // ✅ Save history - بدون الأصوات المولدة
   useEffect(() => {
-    if (voicePrompts.some(p => p) || generatedAudios.some(aud => aud)) {
+    if (voicePrompts.some(p => p)) {
       const history = {
         mode,
         totalVoices,
         voicePrompts,
         selectedVoices,
-        generatedAudios,
-        currentVoiceIndex
+        currentVoiceIndex,
+        hasAudio: generatedAudios.map(a => !!a)
       }
       sessionStorage.setItem('step4-voices-history', JSON.stringify(history))
     }
-  }, [mode, totalVoices, voicePrompts, selectedVoices, generatedAudios, currentVoiceIndex])
+  }, [mode, totalVoices, voicePrompts, selectedVoices, currentVoiceIndex, generatedAudios])
 
   // ✅ Load history
   useEffect(() => {
@@ -194,7 +153,7 @@ export default function Step4Voices() {
       setTotalVoices(history.totalVoices || 1)
       setVoicePrompts(history.voicePrompts || [''])
       setSelectedVoices(history.selectedVoices || ['Kore'])
-      setGeneratedAudios(history.generatedAudios || [''])
+      setGeneratedAudios(new Array(history.totalVoices || 1).fill(''))
       setCurrentVoiceIndex(history.currentVoiceIndex || 0)
     }
   }, [])
@@ -215,7 +174,7 @@ export default function Step4Voices() {
     })
   }
 
-  // ✅ Generate single voice
+  // ✅ Generate single voice - استقبل URL
   const handleGenerateVoice = async () => {
     if (!voicePrompts[currentVoiceIndex]?.trim()) {
       alert('يرجى إدخال نص التعليق الصوتي')
@@ -232,7 +191,7 @@ export default function Step4Voices() {
 
       console.log('📤 Generating voice:', requestBody)
 
-      const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/gen-scenes-voices', {
+      const response = await fetch('http://localhost:5678/webhook/gen-scenes-voices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -243,32 +202,31 @@ export default function Step4Voices() {
       const data = await response.json()
       console.log('📥 Voice response:', data)
 
-      // ✅ Check for error
       if (data.error) {
         throw new Error(data.error)
       }
 
-      let audioBase64 = ''
+      // ✅ استخرج URL
+      let audioUrl = ''
       
-      if (data.binary?.data?.data) {
-        audioBase64 = data.binary.data.data
-      } else if (data.audioData) {
-        audioBase64 = data.audioData
-      } else if (data.data?.audioData) {
-        audioBase64 = data.data.audioData
-      } else if (data.data && typeof data.data === 'string') {
-        audioBase64 = data.data
+      if (data.url) {
+        audioUrl = data.url
+      } else if (data.audioUrl) {
+        audioUrl = data.audioUrl
+      } else if (typeof data === 'string') {
+        audioUrl = data
       }
 
-      if (!audioBase64) {
-        throw new Error(data.message || 'No audio data found')
+      if (!audioUrl) {
+        throw new Error('No audio URL found')
       }
 
-      const wavBase64 = pcmToWav(audioBase64, 24000)
+      console.log('✅ Audio URL:', audioUrl)
 
+      // ✅ احفظ URL مباشرة
       setGeneratedAudios(prev => {
         const updated = [...prev]
-        updated[currentVoiceIndex] = wavBase64
+        updated[currentVoiceIndex] = audioUrl
         return updated
       })
 
@@ -294,12 +252,14 @@ export default function Step4Voices() {
     setBulkProgress(0)
     
     try {
+      let completed = 0
+      
       const promises = voicePrompts.map(async (prompt, index) => {
-        // ✅ Skip if audio already exists
         if (generatedAudios[index]) {
           console.log(`⏭️ Skipping voice ${index + 1} (already generated)`)
-          setBulkProgress(prev => prev + 1)
-          return { index, audioData: generatedAudios[index], skipped: true }
+          completed++
+          setBulkProgress(completed)
+          return { index, audioUrl: generatedAudios[index], skipped: true }
         }
         
         try {
@@ -308,87 +268,104 @@ export default function Step4Voices() {
             'voice name': selectedVoices[index]
           }
 
-          console.log(`📤 Generating voice ${index + 1}/${voicePrompts.length}`)
+          console.log(`📤 Starting voice ${index + 1}/${voicePrompts.length}`)
 
-          const response = await fetch('https://karimhamdallah2.app.n8n.cloud/webhook/gen-scenes-voices', {
+          const response = await fetch('http://localhost:5678/webhook/gen-scenes-voices', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(requestBody)
           })
 
+          console.log(`📥 Response ${index + 1} status:`, response.status)
+
           if (!response.ok) {
             console.error(`❌ Voice ${index + 1} request failed`)
-            setBulkProgress(prev => prev + 1)
-            return { index, audioData: null, error: 'Request failed' }
+            completed++
+            setBulkProgress(completed)
+            return { index, audioUrl: null, error: 'Request failed' }
           }
 
           const data = await response.json()
+          console.log(`📦 Response ${index + 1} data:`, data)
 
           if (data.error) {
             console.error(`❌ Voice ${index + 1} error:`, data.error)
-            setBulkProgress(prev => prev + 1)
-            return { index, audioData: null, error: data.error }
+            completed++
+            setBulkProgress(completed)
+            return { index, audioUrl: null, error: data.error }
           }
 
-          let audioBase64 = ''
+          // ✅ استخرج URL
+          let audioUrl = ''
           
-          if (data.binary?.data?.data) {
-            audioBase64 = data.binary.data.data
-          } else if (data.audioData) {
-            audioBase64 = data.audioData
-          } else if (data.data?.audioData) {
-            audioBase64 = data.data.audioData
-          } else if (data.data && typeof data.data === 'string') {
-            audioBase64 = data.data
+          if (data.url) {
+            audioUrl = data.url
+          } else if (data.audioUrl) {
+            audioUrl = data.audioUrl
+          } else if (typeof data === 'string') {
+            audioUrl = data
           }
 
-          if (!audioBase64) {
-            console.error(`❌ Voice ${index + 1} no data found`)
-            setBulkProgress(prev => prev + 1)
-            return { index, audioData: null, error: 'No audio data' }
+          if (!audioUrl) {
+            console.error(`❌ Voice ${index + 1} no URL found`)
+            completed++
+            setBulkProgress(completed)
+            return { index, audioUrl: null, error: 'No URL found' }
           }
 
-          const wavBase64 = pcmToWav(audioBase64, 24000)
+          console.log(`✅ Voice ${index + 1} generated: ${audioUrl}`)
+          completed++
+          setBulkProgress(completed)
 
-          console.log(`✅ Voice ${index + 1} generated`)
-          setBulkProgress(prev => prev + 1)
+          // ✅ Update immediately
+          setGeneratedAudios(prev => {
+            const updated = [...prev]
+            updated[index] = audioUrl
+            return updated
+          })
 
-          return { index, audioData: wavBase64 }
+          return { index, audioUrl }
 
         } catch (error: any) {
-          console.error(`❌ Error ${index + 1}:`, error)
-          setBulkProgress(prev => prev + 1)
-          return { index, audioData: null, error: error.message }
+          console.error(`❌ Error generating voice ${index + 1}:`, error)
+          completed++
+          setBulkProgress(completed)
+          return { index, audioUrl: null, error: error.message }
         }
       })
 
-      console.log('⏳ Waiting...')
+      console.log('⏳ Waiting for all requests...')
       const results = await Promise.all(promises)
-      console.log('✅ All done!')
+      console.log('✅ All requests completed!')
 
-      // ✅ Only update audios that were actually generated (not skipped)
+      // ✅ Final update
       setGeneratedAudios(prev => {
         const updated = [...prev]
         results.forEach(result => {
-          if (result.audioData && !result.skipped) {
-            updated[result.index] = result.audioData
+          if (result.audioUrl && !result.skipped) {
+            updated[result.index] = result.audioUrl
           }
         })
         return updated
       })
 
-      // ✅ Show errors if any
       const errors = results.filter(r => r.error)
       if (errors.length > 0) {
         const errorMsg = errors.map(e => `الصوت ${e.index + 1}: ${e.error}`).join('\n')
         alert(`⚠️ بعض الأصوات فشلت:\n\n${errorMsg}`)
       }
 
-      setBulkProgress(voicePrompts.length)
+      const successCount = results.filter(r => r.audioUrl).length
+      const failCount = results.length - successCount
+      
+      if (failCount > 0) {
+        alert(`تم توليد ${successCount} صوت بنجاح. فشل ${failCount} صوت.`)
+      }
+
       setBulkGenerating(false)
 
     } catch (error) {
-      console.error('❌ Bulk error:', error)
+      console.error('❌ Bulk generation error:', error)
       setBulkGenerating(false)
       alert('حدث خطأ أثناء توليد الأصوات')
     }
@@ -418,7 +395,13 @@ export default function Step4Voices() {
     }
     
     sessionStorage.setItem('step4-voices-output', JSON.stringify(outputData))
-    router.push('/final-content?from=step4')
+
+    sessionStorage.setItem('step4-output', JSON.stringify({
+      generatedAudios: generatedAudios,
+      selectedVoices: selectedVoices
+    }))
+
+    router.push('/final-content')
   }
 
   return (
@@ -533,7 +516,6 @@ export default function Step4Voices() {
                 {currentVoiceIndex + 1}
               </div>
 
-              {/* Voice Selection */}
               <div className="bg-slate-900 border border-slate-700 rounded-xl p-5">
                 <h4 className="text-lg font-bold text-white mb-4">🎤 اختيار الصوت</h4>
                 
@@ -551,7 +533,6 @@ export default function Step4Voices() {
                 </select>
               </div>
 
-              {/* Voice Prompt */}
               <div className="bg-slate-900 border border-slate-700 rounded-xl p-5">
                 <h4 className="text-lg font-bold text-white mb-4">📝 نص التعليق الصوتي *</h4>
                 <textarea
@@ -564,7 +545,6 @@ export default function Step4Voices() {
                 />
               </div>
 
-              {/* Generate Button */}
               {!generatedAudios[currentVoiceIndex] ? (
                 <button 
                   onClick={handleGenerateVoice}
@@ -585,7 +565,7 @@ export default function Step4Voices() {
 
             </div>
 
-            {/* ✅ Right Panel: Sliding Audios */}
+            {/* Right Panel: Sliding Audios */}
             <div>
               <div className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden min-h-[500px] relative">
                 {loading || bulkGenerating ? (
@@ -600,8 +580,7 @@ export default function Step4Voices() {
                   </div>
                 ) : (
                   <>
-                    {/* ✅ Render ALL audios but show only current */}
-                    {generatedAudios.map((audioData, index) => (
+                    {generatedAudios.map((audioUrl, index) => (
                       <div
                         key={index}
                         className={`absolute inset-0 transition-all duration-500 ease-in-out ${
@@ -612,22 +591,20 @@ export default function Step4Voices() {
                             : 'opacity-0 translate-x-full z-0'
                         }`}
                       >
-                        {audioData ? (
+                        {audioUrl ? (
                           <div className="p-6 flex items-center justify-center h-full">
                             <div className="w-full">
                               <div className="bg-gradient-to-br from-orange-500/20 to-red-500/20 p-6 rounded-lg border-2 border-orange-500/50 mb-4">
                                 <div className="flex items-center justify-center mb-4">
                                   <div className="text-5xl">🎧</div>
                                 </div>
+                                {/* ✅ استخدم URL مباشرة */}
                                 <audio 
-                                  key={`audio-${index}-${audioData.substring(0, 20)}`}
+                                  key={`audio-${index}-${audioUrl}`}
                                   controls
                                   className="w-full"
                                 >
-                                  <source 
-                                    src={`data:audio/wav;base64,${audioData}`} 
-                                    type="audio/wav"
-                                  />
+                                  <source src={audioUrl} type="audio/wav" />
                                 </audio>
                               </div>
                               
@@ -637,8 +614,10 @@ export default function Step4Voices() {
                                     الصوت: <span className="text-orange-400 font-semibold">{selectedVoices[index]}</span>
                                   </span>
                                   <a 
-                                    href={`data:audio/wav;base64,${audioData}`}
+                                    href={audioUrl}
                                     download={`voice_${index + 1}.wav`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-orange-400 hover:text-orange-300 text-sm underline"
                                   >
                                     📥 تحميل
