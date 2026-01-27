@@ -191,7 +191,7 @@ export default function Step4Voices() {
 
       console.log('📤 Generating voice:', requestBody)
 
-      const response = await fetch('http://localhost:5678/webhook/gen-scenes-voices', {
+      const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/gen-scenes-voices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -270,7 +270,7 @@ export default function Step4Voices() {
 
           console.log(`📤 Starting voice ${index + 1}/${voicePrompts.length}`)
 
-          const response = await fetch('http://localhost:5678/webhook/gen-scenes-voices', {
+          const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/gen-scenes-voices', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(requestBody)

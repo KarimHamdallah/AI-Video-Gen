@@ -490,7 +490,7 @@ export default function Step3Videos() {
       
       console.log('📤 Generating video:', requestBody)
       
-      const response = await fetch('http://localhost:5678/webhook/gen-scenes-videos', {
+      const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/gen-scenes-videos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -589,7 +589,7 @@ export default function Step3Videos() {
           
           console.log(`📤 Generating video ${index + 1}/${videoPrompts.length}`)
           
-          const response = await fetch('http://localhost:5678/webhook/gen-scenes-videos', {
+          const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/gen-scenes-videos', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(requestBody)

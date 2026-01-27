@@ -173,7 +173,7 @@ export default function CreateScenes() {
       
       console.log('📤 Sending to n8n:', requestBody)
       
-      const response = await fetch('http://localhost:5678/webhook/add-video-description', {
+      const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/add-video-description', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

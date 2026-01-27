@@ -305,7 +305,7 @@ export default function Step2Images() {
     setEnhancing(true)
     
     try {
-      const response = await fetch('http://localhost:5678/webhook/enhance-prompt-for-image-gen', {
+      const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/enhance-prompt-for-image-gen', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -372,7 +372,7 @@ export default function Step2Images() {
         referenceImages: referenceImages
       }
       
-      const response = await fetch('http://localhost:5678/webhook/generate-scenes-images', {
+      const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/generate-scenes-images', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -440,7 +440,7 @@ const handleGenerateAllImages = async () => {
       console.log(`📤 Request ${index + 1}/${prompts.length}`)
       
       try {
-        const response = await fetch('http://localhost:5678/webhook/generate-scenes-images', {
+        const response = await fetch('https://n8n.srv1294246.hstgr.cloud/webhook/generate-scenes-images', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(requestBody)
